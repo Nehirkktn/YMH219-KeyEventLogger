@@ -1,53 +1,79 @@
-# YMH219-KeyEventLogger — Eğitsel Key Event Logger
+# ⌨️ Key Event Logger — Klavye Olaylarının Röntgeni
 
-Windows Forms'ta klavye olaylarının nasıl yakalandığını gösteren eğitsel bir uygulama. **Yalnızca kendi penceresi aktifken** basılan tuşları zaman bilgisiyle listeler ve istenirse `.txt` dosyasına kaydeder.
+![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)
+![.NET 8](https://img.shields.io/badge/.NET%208-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![Windows Forms](https://img.shields.io/badge/Windows%20Forms-0078D6?style=for-the-badge&logo=windows&logoColor=white)
+![Eğitsel](https://img.shields.io/badge/Kapsam-Eğitsel-2EA44F?style=for-the-badge)
 
-Nesne Tabanlı Programlama (YMH 219) dersi ek uygulama ödevi olarak hazırlanmıştır.
+> Bir tuşa bastığında Windows Forms içinde tam olarak ne oluyor? Bu uygulama onu milisaniyesine kadar gösteriyor. 🔍
 
-> **Kapsam ve güvenlik:** Bu uygulama gerçek bir keylogger değildir. Global keyboard hook, arka planda/gizli çalışma, başlangıçta otomatik çalışma, başka uygulamalardan veri toplama ve ağ üzerinden gönderme **yoktur**. Olaylar yalnızca formun `KeyDown` olayından alınır.
+Klavye olaylarının (`KeyDown`) nasıl yakalandığını, bir sınıfta nasıl tutulduğunu ve dosyaya nasıl yazıldığını göstermek için yazdım. YMH 219 Nesne Tabanlı Programlama dersi için geliştirdim.
 
-## Kullanılan Teknolojiler
+> 🔒 **Bu gerçek bir keylogger değil.** Uygulama yalnızca **kendi penceresi aktifken** tuşları görür. Global hook, arka planda gizli çalışma, açılışta otomatik başlama, başka uygulamalardan veri toplama ve ağa veri gönderme **yok**. Kırmızı gösterge kayıt açıkken her zaman ekranda.
 
-- C# / .NET 8 (`net8.0-windows`)
-- Windows Forms (`KeyDown`, `KeyPreview`, `ListBox`, `SaveFileDialog`)
-- `System.IO.StreamWriter`
-- Harici NuGet paketi kullanılmamıştır.
+![Kayıt açık](screenshots/kayit-acik.png)
 
-## Kurulum ve Çalıştırma
+## ✨ Neler yapabiliyor?
 
-1. `git clone https://github.com/Nehirkktn/YMH219-KeyEventLogger.git`
-2. `KeyEventLogger/KeyEventLogger.csproj` dosyasını Visual Studio 2022 ile açın.
-3. `F5` ile çalıştırın, **Başlat**'a basıp deneme alanına yazın.
+- ▶️ **Başlat / ⏹ Durdur** ile kaydı kontrol et
+- 🔴 Göze batan durum göstergesi: **● KAYIT AÇIK** / **■ KAYIT KAPALI**
+- 🕒 Her tuş `[HH:mm:ss.fff]` zaman damgasıyla listede
+- 🎹 Kombinasyonlar da tanınıyor: `Ctrl+Shift+S` gibi
+- 🧹 **Temizle** ile ekranı sıfırla
+- 💾 **.txt Kaydet** ile tüm kayıtları dosyaya yaz
+- 📊 Canlı istatistik: **toplam tuş** ve **en sık basılan tuş**
 
-## Temel Özellikler
+![Dosyaya kaydetme](screenshots/kaydet.png)
 
-- Form aktifken basılan tuş adı (Ctrl/Alt/Shift kombinasyonlarıyla) ve milisaniyeli zaman bilgisi listede gösterilir
-- **Başlat / Durdur** ile kayıt kontrolü
-- Kırmızı **● KAYIT AÇIK** / gri **■ KAYIT KAPALI** göstergesi
-- **Temizle** ile ekrandaki kayıtları silme
-- **.txt Kaydet** ile kayıtları dosyaya yazma (hata durumunda mesaj)
-- Toplam tuş sayısı ve en sık basılan tuş istatistiği
+## 🧠 Bir tuşun yolculuğu
 
-## Sınıf Yapısı
+```mermaid
+sequenceDiagram
+    actor K as Kullanıcı
+    participant F as Form1 (KeyPreview)
+    participant Y as KayitYoneticisi
+    participant L as ListBox
+    K->>F: Tuşa basar
+    F->>F: KeyDown → tuş adı + Ctrl/Alt/Shift
+    F->>Y: Ekle(tusAdi, "KeyDown")
+    alt Kayıt açık
+        Y-->>F: yeni TusKaydi
+        F->>L: Listeye ekle + en alta kaydır
+        F->>F: İstatistiği güncelle
+    else Kayıt kapalı
+        Y-->>F: null (kaydedilmez)
+    end
+```
+
+`KeyPreview = true` sayesinde hangi kontrol odakta olursa olsun tuş önce forma uğruyor. Böylece tek bir olay işleyicisi her şeyi yakalıyor.
+
+## 🏗️ Sınıf yapısı
 
 | Sınıf | Görevi |
 |---|---|
 | `TusKaydi` | Tek bir olay: zaman, tuş adı, olay türü |
-| `KayitYoneticisi` | Kayıt listesi, başlat/durdur durumu, istatistik, dosyaya yazma |
-| `Form1` | Arayüz ve klavye olayları |
+| `KayitYoneticisi` | Kayıt listesi, açık/kapalı durumu, istatistik, `.txt`'ye yazma |
+| `Form1` | Arayüz ve klavye olayı |
 
-## Ekran Görüntüleri
+## 🚀 Çalıştır
 
-![Kayıt açık](screenshots/kayit-acik.png)
+```bash
+git clone https://github.com/Nehirkktn/YMH219-KeyEventLogger.git
+```
 
-![Dosyaya kaydetme](screenshots/kaydet.png)
+1. `KeyEventLogger/KeyEventLogger.csproj` dosyasını **Visual Studio 2022** ile aç
+2. `F5` → **Başlat** → deneme alanına yaz ve listenin dolmasını izle ✍️
 
-## Bilinen Sınırlamalar / Geliştirme Notları
+## ⚠️ Bilinen sınırlamalar
 
-- Bir buton odaktayken `Tab` ve yön tuşları Windows tarafından odak değiştirmek için kullanıldığından listeye düşmeyebilir; deneme alanı odaktayken yazılması önerilir.
-- Tarih/saat aralığına göre filtreleme yoktur.
+- Bir buton odaktayken `Tab` ve yön tuşları Windows tarafından odak değiştirmek için kullanılıyor, bu yüzden listeye düşmeyebilir. Deneme alanına yazman yeterli.
+- Tarih/saat aralığına göre filtreleme henüz yok.
 
-## Öğrenci
+## 🤖 Geliştirme notu
 
-- **Ad Soyad:** Nehir Kökten
-- **Öğrenci No:** 250541039
+Bu projeyi geliştirirken **Claude (yapay zekâ)** ile birlikte çalıştım; commit'lerde ortak yazar olarak görünmesinin sebebi bu.
+
+## 👩‍💻 Geliştirici
+
+**Nehir Kökten** · 250541039 · [@Nehirkktn](https://github.com/Nehirkktn)
+Fırat Üniversitesi Teknoloji Fakültesi — Yazılım Mühendisliği
