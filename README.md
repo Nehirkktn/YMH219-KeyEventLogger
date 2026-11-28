@@ -7,7 +7,7 @@
 
 > Bir tuşa bastığında Windows Forms içinde tam olarak ne oluyor? Bu uygulama onu milisaniyesine kadar gösteriyor. 🔍
 
-Klavye olaylarının (`KeyDown`) nasıl yakalandığını, bir sınıfta nasıl tutulduğunu ve dosyaya nasıl yazıldığını göstermek için yazdım. YMH 219 Nesne Tabanlı Programlama dersi için geliştirdim.
+Klavye olaylarının (`KeyDown`) nasıl yakalandığını, bir sınıfta nasıl tutulduğunu ve dosyaya nasıl yazıldığını gösteren bir uygulama. YMH 219 Nesne Tabanlı Programlama dersi için **Claude (yapay zekâ) ile birlikte** geliştirdim.
 
 > 🔒 **Bu gerçek bir keylogger değil.** Uygulama yalnızca **kendi penceresi aktifken** tuşları görür. Global hook, arka planda gizli çalışma, açılışta otomatik başlama, başka uygulamalardan veri toplama ve ağa veri gönderme **yok**. Kırmızı gösterge kayıt açıkken her zaman ekranda.
 
